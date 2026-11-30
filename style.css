@@ -1,0 +1,709 @@
+/* =============================================
+   OBS Audio Mixer - Dark Theme (OBS-inspired)
+   ============================================= */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    /* OBS-like dark palette */
+    --bg-base:        #1a1a1a;
+    --bg-topbar:      #252525;
+    --bg-channel:     #2a2a2a;
+    --bg-channel-alt: #2f2f2f;
+    --bg-header:      #333333;
+    --bg-input:       #1e1e1e;
+    --bg-fader-track: #141414;
+    --bg-btn:         #3a3a3a;
+    --bg-btn-hover:   #4a4a4a;
+
+    /* Accents */
+    --accent-green:   #3cba54;
+    --accent-yellow:  #f5a623;
+    --accent-red:     #e63946;
+    --accent-orange:  #ff6b35;
+    --accent-blue:    #4a90e2;
+    --accent-active:  #005a9e;
+
+    /* VU meter colors */
+    --vu-green:  #3cba54;
+    --vu-yellow: #f5c518;
+    --vu-red:    #e63946;
+
+    /* Text */
+    --text-primary:   #e8e8e8;
+    --text-secondary: #aaaaaa;
+    --text-dim:       #666666;
+    --text-label:     #cccccc;
+
+    /* Borders */
+    --border:         #3d3d3d;
+    --border-light:   #4a4a4a;
+
+    --font: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --topbar-h: 56px;
+    --channel-w: 82px;      /* width per channel strip */
+    --fader-h: 160px;       /* fader travel height */
+    --transition: 0.12s ease;
+    --radius: 4px;
+}
+
+html, body {
+    height: 100%;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* ==================== TOPBAR ==================== */
+.topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--topbar-h);
+    background: var(--bg-topbar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    z-index: 100;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.app-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-label);
+    letter-spacing: 0.3px;
+}
+
+.topbar-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background var(--transition), box-shadow var(--transition);
+}
+.status-dot.disconnected { background: #555; }
+.status-dot.connecting {
+    background: var(--accent-yellow);
+    box-shadow: 0 0 6px rgba(245,166,35,0.7);
+    animation: pulse 1s infinite;
+}
+.status-dot.connected {
+    background: var(--accent-green);
+    box-shadow: 0 0 6px rgba(60,186,84,0.7);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.status-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* Connection panel */
+.connection-panel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ws-input {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 12px;
+    padding: 5px 8px;
+    outline: none;
+    width: 110px;
+    transition: border-color var(--transition);
+    height: 30px;
+}
+.ws-input:focus { border-color: var(--accent-blue); }
+.ws-input-port { width: 55px; }
+.ws-input-pass { width: 130px; }
+.ws-sep { color: var(--text-dim); font-size: 13px; }
+
+.btn-connect {
+    padding: 5px 14px;
+    height: 30px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--accent-blue);
+    color: #fff;
+    transition: background var(--transition);
+    white-space: nowrap;
+}
+.btn-connect:hover { background: #5a9ff2; }
+.btn-connect.connected {
+    background: var(--bg-btn);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+.btn-connect.connected:hover {
+    background: var(--bg-btn-hover);
+    color: var(--text-primary);
+}
+
+.btn-icon {
+    background: var(--bg-btn);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all var(--transition);
+}
+.btn-icon:hover { background: var(--bg-btn-hover); color: var(--text-primary); }
+
+/* ==================== EMPTY STATE ==================== */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 10px;
+    user-select: none;
+}
+.empty-icon { font-size: 56px; opacity: 0.5; }
+.empty-title { font-size: 20px; font-weight: 600; color: var(--text-secondary); }
+.empty-desc { font-size: 13px; color: var(--text-dim); text-align: center; }
+.empty-desc-sub { font-size: 11px; color: var(--text-dim); opacity: 0.7; text-align: center; }
+
+/* ==================== MIXER WRAP ==================== */
+.mixer-wrap {
+    position: fixed;
+    top: var(--topbar-h);
+    bottom: 0;
+    left: 0;
+    right: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: var(--bg-base);
+    scrollbar-width: thin;
+    scrollbar-color: #444 transparent;
+}
+.mixer-wrap::-webkit-scrollbar { height: 6px; }
+.mixer-wrap::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+
+/* ==================== MIXER BOARD ==================== */
+.mixer-board {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 100%;
+    gap: 0;
+    padding: 0;
+    min-width: max-content;
+    border-top: 2px solid var(--border);
+}
+
+/* ==================== CHANNEL STRIP ==================== */
+.channel {
+    width: var(--channel-w);
+    min-width: var(--channel-w);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--border);
+    background: var(--bg-channel);
+    position: relative;
+    user-select: none;
+}
+
+.channel:nth-child(even) { background: var(--bg-channel-alt); }
+
+/* Channel header */
+.channel-header {
+    width: 100%;
+    padding: 5px 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+}
+
+.channel-status {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    height: 12px;
+    display: flex;
+    align-items: center;
+}
+.channel-status.active-status { color: var(--accent-green); }
+
+.channel-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 68px;
+    text-align: center;
+    cursor: pointer;
+}
+.channel-name:hover { color: var(--text-primary); }
+
+.channel-vol-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    min-height: 13px;
+}
+
+/* ==================== FADER + VU COMBINED AREA ==================== */
+/*
+   New layout: VU fill bar lives INSIDE the fader track.
+   [ fader-track (narrow col) | db-scale ]
+   VU fill animates from bottom, fader knob overlays on top.
+*/
+.fader-vu-area {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    padding: 6px 2px 4px;
+    gap: 0;
+    position: relative;
+}
+
+/* ---- Track column (VU fill + fader knob overlap) ---- */
+.track-col {
+    position: relative;
+    width: 16px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    border: 1px solid #2e2e2e;
+    overflow: visible;  /* knob can extend outside */
+    cursor: pointer;
+
+    /*
+     * Full-height gradient always present on the track.
+     * Colors mapped to dB scale (24 segments):
+     *   bottom 0% = -∞ dB (quiet)  → bright green
+     *   ~70%     = -18 dB          → green→yellow transition
+     *   ~87%     = -6 dB           → yellow→red transition
+     *   100%     = 0 dB (clipping) → red
+     */
+    background: linear-gradient(
+        to top,
+        #00cc33   0%,
+        #00dd44  40%,
+        #33ee33  67%,
+        #aaee00  72%,
+        #ddcc00  78%,
+        #ffaa00  84%,
+        #ff6600  90%,
+        #ff2200  95%,
+        #ee0000 100%
+    );
+}
+
+/* Dark overlay — covers the unlit (silent) portion from top down */
+.vu-dark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;       /* starts fully covered = silent */
+    background: #0a0a0a;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Peak hold — a bright horizontal line */
+.vu-peak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ffffff;
+    opacity: 0;
+    bottom: 0%;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 2;
+}
+
+/* Fader range input — rotated, sits on top of VU fill */
+.fader-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+}
+
+.fader-rotate {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+    transform-origin: center center;
+}
+
+.fader {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    display: block;
+    padding: 0;
+    margin: 0;
+    height: 44px;   /* knob width after rotation (wider than track) */
+    /* width set by JS = track height */
+}
+
+/* Track — make transparent so VU fill shows through */
+.fader::-webkit-slider-runnable-track {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 1px;
+    border: none;
+}
+.fader::-moz-range-track {
+    height: 2px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 1px;
+    border: none;
+}
+
+/* Knob — wide flat gray rectangle like OBS */
+.fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 44px;    /* becomes height after rotation */
+    height: 16px;   /* becomes width  after rotation */
+    margin-top: -7px;
+    background: linear-gradient(180deg,
+        #909090 0%,
+        #707070 25%,
+        #585858 48%,
+        #505050 52%,
+        #666666 75%,
+        #888888 100%);
+    border-radius: 3px;
+    border: 1px solid #aaaaaa;
+    cursor: grab;
+    box-shadow:
+        0 2px 8px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.25),
+        inset 0 -1px 0 rgba(0,0,0,0.4);
+}
+.fader::-moz-range-thumb {
+    width: 44px;
+    height: 16px;
+    background: linear-gradient(180deg,
+        #909090 0%, #707070 25%, #585858 48%,
+        #505050 52%, #666666 75%, #888888 100%);
+    border-radius: 3px;
+    border: 1px solid #aaaaaa;
+    cursor: grab;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+.fader:active::-webkit-slider-thumb { cursor: grabbing; border-color: var(--accent-blue); }
+.fader:active::-moz-range-thumb     { cursor: grabbing; border-color: var(--accent-blue); }
+
+/* Unity (0 dB) tick mark */
+.unity-tick {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    height: 1px;
+    background: rgba(255,255,255,0.3);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* ---- dB scale on the right of track ---- */
+.db-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    padding: 2px 0 2px 3px;
+    min-width: 20px;
+}
+.db-scale span {
+    font-size: 7px;
+    color: var(--text-dim);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Channel footer — Mute / Monitor */
+.channel-footer {
+    width: 100%;
+    padding: 5px 6px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-header);
+    border-top: 1px solid var(--border);
+}
+
+.btn-row {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-mute, .btn-solo {
+    flex: 1;
+    height: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all var(--transition);
+    min-width: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-mute {
+    background: var(--bg-btn);
+    color: var(--text-secondary);
+}
+.btn-mute:hover { background: #4a3030; color: #ff8888; }
+.btn-mute.muted {
+    background: var(--accent-red);
+    border-color: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 0 6px rgba(230,57,70,0.5);
+}
+
+.btn-solo {
+    background: var(--bg-btn);
+    color: var(--text-secondary);
+}
+.btn-solo:hover { background: #3a3a20; color: #ffdd44; }
+.btn-solo.soloed {
+    background: #c8a800;
+    border-color: #e0be00;
+    color: #000;
+}
+
+/* Monitor icon */
+.btn-monitor-row { display: flex; gap: 4px; }
+.btn-monitor {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: var(--radius);
+    transition: color var(--transition);
+    line-height: 1;
+}
+.btn-monitor:hover { color: var(--text-primary); }
+.btn-monitor.active { color: var(--accent-green); }
+
+/* ==================== CHANNEL SEPARATORS ==================== */
+.channel-divider {
+    width: 2px;
+    background: var(--border);
+    align-self: stretch;
+}
+
+/* ==================== MASTER SECTION ==================== */
+.master-section {
+    position: fixed;
+    right: 0;
+    top: var(--topbar-h);
+    bottom: 0;
+    width: 68px;
+    background: #232323;
+    border-left: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    gap: 6px;
+    z-index: 10;
+}
+.master-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+}
+.master-vu {
+    display: flex;
+    gap: 4px;
+}
+.vu-bar {
+    width: 10px;
+    height: 120px;
+    background: var(--bg-fader-track);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ==================== UTILS ==================== */
+.hidden { display: none !important; }
+
+/* ==================== HIDE CHANNEL ==================== */
+
+/* Eye / hide button on each channel header */
+.btn-hide-ch {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 3px;
+    line-height: 1;
+    transition: color var(--transition);
+    opacity: 0;
+}
+.channel-header:hover .btn-hide-ch { opacity: 1; }
+.btn-hide-ch:hover { color: var(--text-primary); }
+
+/* Hidden channel — collapsed to thin vertical strip */
+.channel.ch-hidden {
+    width: 20px !important;
+    min-width: 20px !important;
+    overflow: hidden;
+    cursor: pointer;
+    background: #1e1e1e;
+    opacity: 0.5;
+    transition: width 0.2s ease, opacity 0.2s;
+}
+.channel.ch-hidden:hover {
+    opacity: 0.8;
+    width: 20px !important;
+}
+.channel.ch-hidden .fader-vu-area,
+.channel.ch-hidden .channel-footer,
+.channel.ch-hidden .channel-vol-label,
+.channel.ch-hidden .channel-status,
+.channel.ch-hidden .btn-hide-ch {
+    display: none !important;
+}
+.channel.ch-hidden .channel-header {
+    padding: 0;
+    border: none;
+    background: transparent;
+    height: 100%;
+    justify-content: center;
+}
+.channel.ch-hidden .channel-name {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    max-width: none;
+    max-height: 100%;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+/* "X hidden" badge in topbar */
+.hidden-badge {
+    background: #3a3a3a;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 3px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all var(--transition);
+    white-space: nowrap;
+}
+.hidden-badge:hover {
+    background: var(--bg-btn-hover);
+    color: var(--text-primary);
+}
+.hidden-badge .hb-count {
+    background: var(--accent-blue);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ==================== MOBILE RESPONSIVE ==================== */
+@media (max-width: 600px) {
+    :root {
+        --channel-w: 70px;
+        --fader-h: 130px;
+    }
+    .ws-input-pass { display: none; }
+    .ws-input { width: 95px; }
+    .ws-input-port { width: 50px; }
+}
+
+@media (max-width: 400px) {
+    :root { --channel-w: 64px; }
+}

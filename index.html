@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>OBS Audio Mixer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- obs-websocket-js bundled locally to avoid mixed content issues -->
+    <script src="obs-ws.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div id="status-dot" class="status-dot disconnected"></div>
+            <span class="app-title">Audio Mixer</span>
+        </div>
+
+        <div class="topbar-center">
+            <div id="connection-panel" class="connection-panel">
+                <input type="text" id="ws-host" class="ws-input" value="127.0.0.1" placeholder="IP Address">
+                <span class="ws-sep">:</span>
+                <input type="text" id="ws-port" class="ws-input ws-input-port" value="4455" placeholder="Port">
+                <input type="password" id="ws-pass" class="ws-input ws-input-pass" placeholder="Password (optional)">
+                <button id="btn-connect" class="btn-connect" onclick="toggleConnect()">Connect</button>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <span id="status-label" class="status-label">Disconnected</span>
+            <button class="btn-icon" onclick="showShareQR()" title="แชร์ให้มือถือ">📱</button>
+        </div>
+    </header>
+
+    <!-- MIXER AREA -->
+    <main class="mixer-wrap">
+
+        <!-- EMPTY STATE -->
+        <div id="empty-state" class="empty-state">
+            <div class="empty-icon">🎚</div>
+            <h2 class="empty-title">OBS Audio Mixer</h2>
+            <p class="empty-desc">กรอก IP และ Port ของ OBS แล้วกด Connect</p>
+            <p class="empty-desc-sub">สามารถเปิดจากมือถือหรืออุปกรณ์อื่นบนเน็ตเวิร์คเดียวกันได้</p>
+        </div>
+
+        <!-- CHANNEL STRIPS -->
+        <div id="mixer-board" class="mixer-board hidden">
+            <!-- channels rendered here by JS -->
+        </div>
+
+    </main>
+
+    <!-- MASTER SECTION -->
+    <div id="master-section" class="master-section hidden">
+        <div class="master-label">MASTER</div>
+        <div class="master-vu">
+            <div class="vu-bar" id="master-vu-l"></div>
+            <div class="vu-bar" id="master-vu-r"></div>
+        </div>
+    </div>
+
+    <!-- QR / SHARE MODAL -->
+    <div id="share-modal" class="share-modal hidden" onclick="closeShareModal(event)">
+        <div class="share-box" onclick="event.stopPropagation()">
+            <h3>📱 เปิดบนมือถือ</h3>
+            <p class="share-desc">สแกน QR Code จากมือถือที่อยู่บน WiFi เดียวกัน</p>
+            <canvas id="qr-canvas"></canvas>
+            <p class="share-url" id="share-url"></p>
+            <button class="share-close" onclick="closeShareModal()">ปิด</button>
+        </div>
+    </div>
+
+    <!-- QR Code generator (tiny, inline) -->
+    <script src="qrcode.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
